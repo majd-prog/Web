@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Excel API Tester</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input,
+        button {
+            margin: 5px;
+            padding: 8px;
+            font-size: 15px;
+        }
+
+        input {
+            width: 45%;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .get {
+            background: #007bff;
+        }
+
+        .post {
+            background: #28a745;
+        }
+
+        .put {
+            background: #ffc107;
+            color: black;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
+        .heartbeat {
+            background: #6f42c1;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        .btn_remove{
+            color: red;
+            border: black;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2> Excel Students API Tester</h2>
+
+    <div>
+        <input id="name" placeholder="Name">
+        <input id="uni" placeholder="University">
+    </div>
+
+    <div>
+        <button class="heartbeat" onclick="callHeartbeat()">Heartbeat</button>
+        <button class="get" onclick="getStudents()">GET /students</button>
+        <button class="post" onclick="postStudent()">POST /students</button>
+        <button class="put" onclick="putStudent()">PUT /students</button>
+        <button class="delete" onclick="deleteStudent()">DELETE /students</button>
+    </div>
+
+    <h3>Response:</h3>
+    <ul id='students'></ul>
+    <pre id="output">{}</pre>
+
+
+    <script>
+       // const API = 'http//localhost:3000/students'
+        const API = "http://api-66ji.onrender.com/students";
+        const output = document.getElementById('output');
+
+        function show(data) {
+            output.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function callHeartbeat() {
+            try {
+                const res = await fetch(`${API}/heartbeat`);
+                const text = await res.text();
+                show({ heartbeat: text });
+            } catch (err) {
+                show({ error: err.message });
+            }
+        }
+
+        async function getStudents() {
+            try {
+                const res = await fetch(`${API}/students`);
+                const data = await res.json();
+                 output.textContent = '',
+                show(data);
+
+                let students_ul = document.getElementById('students')
+                students_ul.innerHTML = '',
+                data.forEach(s => {
+                    let li = document.createElement('li');
+                        li.innerHTML = s.name;
+                      students_ul.appendChild(li)
+                    let btn = document.createElement('button')
+                    btn.innerHTML = 'X'
+                    btn.className='btn_remove'
+                    btn.addEventListener('click',async () =>{
+                        await deleteStudent_2(s.name);
+                        await getStudents();
+                    })
+                    
+                     li.appendChild(btn)
+                });
+                
+            } catch (err) {
+                show({ error: err.message });
+            }
+        }
+
+        async function postStudent() {
+            const name = document.getElementById('name').value;
+            const uni = document.getElementById('uni').value;
+            try {
+                const res = await fetch(`${API}/students`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, uni })
+                });
+                const data = await res.json();
+                show(data);
+            } catch (err) {
+                show({ error: err.message });
+            }
+        }
+
+        async function putStudent() {
+            const name = document.getElementById('name').value;
+            const uni = document.getElementById('uni').value;
+            try {
+                const res = await fetch(`${API}/students`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, uni })
+                });
+                const data = await res.json();
+                show(data);
+            } catch (err) {
+                show({ error: err.message });
+            }
+        }
+
+        async function deleteStudent() {
+            const name = document.getElementById('name').value;
+            try {
+                const res = await fetch(`${API}/students`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                show(data);
+            } catch (err) {
+                show({ error: err.message });
+            }
+        }
+        async function deleteStudent_2(selectedName) {
+           
+            try {
+                const res = await fetch(`${API}/students`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name : selectedName })
+                });
+                const data = await res.json();
+                show(data);
+            } catch (err) {
+                show({ error: err.message });
+            }
+        }
+    </script>
+</body>
+
+</html>
